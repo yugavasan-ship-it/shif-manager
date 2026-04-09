@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShiftAI | Premium Management</title>
+    <!-- Modern Typography: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.js"></script>
+</head>
+<body 
+    data-username="{{ username }}" 
+    data-role="{{ role }}" 
+    data-role-level="{{ role_level }}" 
+    data-role-description="{{ role_description }}">
+    <div id="emergency-banner" class="emergency-banner">
+        🚨 Emergency Mode Active: Minor constraints overridden for rapid staffing 🚨
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar glass">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i data-lucide="brain-circuit" style="color: white; width: 24px; height: 24px;"></i>
+                </div>
+                <h2>ShiftAI</h2>
+            </div>
+            
+            <nav class="nav-links">
+                <a href="#" class="nav-item active" data-page="dashboard"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+                <a href="#" class="nav-item" data-page="schedule"><i data-lucide="calendar-range"></i> Schedule</a>
+                <a href="#" class="nav-item" data-page="analytics"><i data-lucide="bar-chart-3"></i> AI Analytics</a>
+                <a href="#" class="nav-item" data-page="team"><i data-lucide="users"></i> My Team</a>
+                <a href="#" class="nav-item" data-page="settings"><i data-lucide="settings"></i> Settings</a>
+            </nav>
+
+            <div class="profile-card glass" style="margin-top: 2rem;">
+                <div class="avatar">{{ username[:2].upper() }}</div>
+                <div class="info">
+                    <p class="name">{{ username }}</p>
+                    <p class="role">{{ role_description }}</p>
+                </div>
+                <button id="btn-logout-icon" class="btn-ghost" style="padding: 0.5rem; margin-left: auto;">
+                    <i data-lucide="log-out"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar glass">
+                <div class="welcome-msg">
+                    <h1>Hi, {{ username }}! ✨</h1>
+                    <p id="system-status">System optimized and monitoring status.</p>
+                </div>
+                <div class="actions">
+                    <div id="admin-controls" class="actions" style="display: none;">
+                        <button id="btn-simulate" class="btn btn-ghost"><i data-lucide="play-circle"></i> AI Simulation</button>
+                        <button id="btn-bulk-import" class="btn btn-ghost"><i data-lucide="upload"></i> Bulk Import</button>
+                        <input type="file" id="bulk-file-input" style="display: none;" accept=".csv, .xlsx, .xls">
+                        <button id="btn-generate-main" class="btn btn-primary"><i data-lucide="wand-2"></i> Auto-Generate</button>
+                        <button id="btn-draft" class="btn btn-ghost"><i data-lucide="save"></i> Save Draft</button>
+                    </div>
+                    <div id="hr-controls" class="actions" style="display: none;">
+                        <button id="btn-hr-import" class="btn btn-primary"><i data-lucide="upload"></i> Import Excel</button>
+                        <input type="file" id="hr-file-input" style="display: none;" accept=".csv, .xlsx, .xls">
+                        <button id="btn-leave-mgmt" class="btn btn-ghost"><i data-lucide="calendar-check"></i> Leave Management</button>
+                        <button id="btn-employee-mgmt" class="btn btn-ghost"><i data-lucide="users"></i> Employee Data</button>
+                    </div>
+                    <div id="supervisor-controls" class="actions" style="display: none;">
+                        <button id="btn-dept-schedule" class="btn btn-primary"><i data-lucide="calendar"></i> Department Schedule</button>
+                        <button id="btn-emergency" class="btn btn-ghost" style="color: var(--danger);"><i data-lucide="alert-triangle"></i> Emergency</button>
+                        <button id="btn-view-alerts" class="btn btn-ghost"><i data-lucide="bell"></i> <span>0</span> Alerts</button>
+                    </div>
+                </div>
+            </header>
+
+            <div class="dashboard-grid">
+                <!-- Metrics Row -->
+                <div class="widget full-width" style="background: transparent; border: none; box-shadow: none;">
+                    <div class="metrics-row">
+                        <div class="metric-card glass animate-up" style="animation-delay: 0.1s;">
+                            <p class="label">Efficiency</p>
+                            <p class="value">98.2%</p>
+                            <p class="trend"><i data-lucide="trending-up"></i> +2.4% vs last week</p>
+                        </div>
+                        <div class="metric-card glass animate-up" style="animation-delay: 0.2s;">
+                            <p class="label">Shift Coverage</p>
+                            <p class="value">100%</p>
+                            <p class="trend"><i data-lucide="check-circle"></i> All shifts filled</p>
+                        </div>
+                        <div class="metric-card glass animate-up" style="animation-delay: 0.3s;">
+                            <p class="label">Labor Cost</p>
+                            <p class="value">$4.2k</p>
+                            <p class="trend" style="color: var(--info);"><i data-lucide="shield-check"></i> Optimized</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Schedule Widget -->
+                <section class="widget full-width glass animate-up" style="animation-delay: 0.4s;">
+                    <div class="widget-header">
+                        <h3><i data-lucide="calendar"></i> Master Workflow Schedule</h3>
+                        <div class="header-actions">
+                            <select id="role-filter" class="glass-select" style="margin-right: 1rem; padding: 0.3rem 0.6rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.1); color: white;">
+                                <option value="">All Roles</option>
+                                <option value="admin">Admin</option>
+                                <option value="hr">HR</option>
+                                <option value="supervisor">Supervisor</option>
+                                <option value="employee">Employee</option>
+                            </select>
+                            <span class="badge badge-success">Live Mode</span>
+                            <button id="btn-refresh" class="btn-ghost" style="padding: 0.4rem; border-radius: 6px; margin-left: 0.5rem;">
+                                <i data-lucide="refresh-cw"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="widget-body" id="schedule-container">
+                        <div class="empty-state">
+                            <i data-lucide="loader-2" class="animate-spin"></i>
+                            <p>Intelligent engine is fetching your schedule...</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- AI Insights -->
+                <section class="widget medium glass animate-up" style="animation-delay: 0.5s;">
+                    <div class="widget-header">
+                        <h3><i data-lucide="sparkles"></i> AI Insights & Predictions</h3>
+                    </div>
+                    <div class="widget-body" id="ai-insights-container">
+                        <div class="metric-card" style="margin-bottom: 1rem;">
+                            <p class="label">Attendance Risk</p>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem;">
+                                <span class="badge badge-success">Minimal Risk</span>
+                                <span style="font-size: 0.75rem;">AI Confidence: 94%</span>
+                            </div>
+                        </div>
+                        <p style="font-size: 0.85rem; color: var(--text-muted);">
+                            Model predicts high team compatibility for tomorrow's morning shift. No fatigue issues detected.
+                        </p>
+                    </div>
+                </section>
+
+                <!-- Activity Log -->
+                <section class="widget medium glass animate-up" style="animation-delay: 0.6s;">
+                    <div class="widget-header">
+                        <h3><i data-lucide="list"></i> System Activity</h3>
+                    </div>
+                    <div class="widget-body" id="activity-log-container">
+                        <p style="font-size: 0.85rem; color: var(--text-muted);">Loading audit logs...</p>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Notification Overlay -->
+    <div id="toast-container" style="position: fixed; bottom: 2rem; right: 2rem; z-index: 9999;"></div>
+
+    <!-- Simulation Modal -->
+    <div id="simulation-modal" class="simulation-overlay">
+        <div class="modal glass">
+            <h2>AI Workload Simulation</h2>
+            <p style="color: var(--text-muted); margin: 1rem 0 2rem;">Projecting staffing impacts and failure risks...</p>
+            <div id="simulation-results">
+                <!-- Results injected here -->
+            </div>
+            <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                <button class="btn btn-ghost" id="btn-close-sim">Close</button>
+                <button class="btn btn-primary" id="btn-apply-sim">Convert to Draft</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HR Leave Management Modal -->
+    <div id="leave-modal" class="simulation-overlay" style="display: none;">
+        <div class="modal glass" style="max-width: 800px;">
+            <h2><i data-lucide="calendar-check"></i> Leave Management</h2>
+            <div style="margin: 1rem 0;">
+                <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                    <select id="leave-status-filter" class="glass-select">
+                        <option value="all">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="approved">Approved</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                    <button class="btn btn-primary" id="btn-refresh-leaves">Refresh</button>
+                    <button class="btn btn-ghost" id="btn-add-leave">Add Leave Request</button>
+                </div>
+                <div id="leave-list" style="max-height: 400px; overflow-y: auto;">
+                    <!-- Leave requests will be loaded here -->
+                </div>
+            </div>
+            <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                <button class="btn btn-ghost" id="btn-close-leave">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HR Employee Management Modal -->
+    <div id="employee-modal" class="simulation-overlay" style="display: none;">
+        <div class="modal glass" style="max-width: 900px;">
+            <h2><i data-lucide="users"></i> Employee Data Management</h2>
+            <div style="margin: 1rem 0;">
+                <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                    <button class="btn btn-primary" id="btn-refresh-employees">Refresh</button>
+                    <button class="btn btn-ghost" id="btn-add-employee">Add Employee</button>
+                </div>
+                <div id="employee-list" style="max-height: 400px; overflow-y: auto;">
+                    <!-- Employee data will be loaded here -->
+                </div>
+            </div>
+            <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                <button class="btn btn-ghost" id="btn-close-employee">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supervisor Department Schedule Modal -->
+    <div id="dept-schedule-modal" class="simulation-overlay" style="display: none;">
+        <div class="modal glass" style="max-width: 1000px;">
+            <h2><i data-lucide="calendar"></i> Department Schedule Management</h2>
+            <div style="margin: 1rem 0;">
+                <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                    <button class="btn btn-primary" id="btn-refresh-dept-schedule">Refresh</button>
+                    <button class="btn btn-ghost" id="btn-export-schedule">Export Schedule</button>
+                </div>
+                <div id="dept-schedule-list" style="max-height: 400px; overflow-y: auto;">
+                    <!-- Department schedule will be loaded here -->
+                </div>
+            </div>
+            <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                <button class="btn btn-ghost" id="btn-close-dept-schedule">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize USER context from data attributes to avoid JS syntax errors with Jinja
+        const body = document.body;
+        window.USER = {
+            username: body.dataset.username,
+            role: body.dataset.role,
+            role_level: parseInt(body.dataset.roleLevel || '1'),
+            role_description: body.dataset.roleDescription
+        };
+        lucide.createIcons();
+    </script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

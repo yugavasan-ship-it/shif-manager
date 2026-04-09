@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Shift Manager AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.js"></script>
+    <style>
+        .login-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            width: 100vw;
+            background: linear-gradient(135deg, var(--bg-base) 0%, rgba(99, 102, 241, 0.1) 50%, var(--bg-base) 100%);
+        }
+        .login-card {
+            width: 420px;
+            padding: 3rem 2.5rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .login-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+        .login-card .logo {
+            justify-content: center;
+            margin-bottom: 2.5rem;
+        }
+        .login-card .logo i {
+            width: 48px;
+            height: 48px;
+            color: var(--primary);
+        }
+        .login-card .logo h2 {
+            font-size: 2rem;
+            margin-top: 0.5rem;
+        }
+        .login-card .form-group {
+            text-align: left;
+            margin-bottom: 1.5rem;
+        }
+        .login-card .form-group label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+        .login-card .form-group input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            font-size: 0.95rem;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.02);
+            transition: all 0.3s ease;
+        }
+        .login-card .form-group input:focus {
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.05);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+        .login-btn {
+            width: 100%;
+            justify-content: center;
+            margin-top: 1.5rem;
+            padding: 1rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        .login-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+        }
+        .login-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .login-loading {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .login-loading.active {
+            display: flex;
+        }
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .hint {
+            margin-top: 2rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+        .hint a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s ease;
+        }
+        .hint a:hover {
+            color: var(--primary-hover);
+        }
+        .demo-credentials {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1.5rem;
+            font-size: 0.8rem;
+        }
+        .demo-credentials strong {
+            color: var(--primary);
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+            font-size: 0.85rem;
+        }
+        .error-message.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="glass login-card">
+            <div class="logo">
+                <i data-lucide="brain-circuit"></i>
+                <h2>ShiftAI</h2>
+            </div>
+            
+            <h3 style="margin-bottom: 2rem; color: var(--text-main); font-weight: 600;">Welcome Back</h3>
+            
+            <div class="error-message" id="error-message">
+                Invalid credentials. Please try again.
+            </div>
+            
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Enter your username" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter your password" required autocomplete="current-password">
+                </div>
+                
+                <button type="submit" class="btn primary-btn login-btn" id="login-button">
+                    <span class="login-text">
+                        <i data-lucide="log-in"></i> Sign In
+                    </span>
+                    <span class="login-loading">
+                        <div class="spinner"></div>
+                        Signing in...
+                    </span>
+                </button>
+            </form>
+            
+            <div class="hint">
+                New to the system? <a href="/register">Create an account</a>
+            </div>
+            
+            <div class="demo-credentials">
+                <strong>Demo Access</strong>
+                Administrator: <code>admin / password</code><br>
+                Quick login for testing and demonstration
+            </div>
+        </div>
+    </div>
+    
+    <div id="toast" class="toast"></div>
+
+    <script>
+        lucide.createIcons();
+        
+        const loginForm = document.getElementById('login-form');
+        const loginButton = document.getElementById('login-button');
+        const loginText = loginButton.querySelector('.login-text');
+        const loginLoading = loginButton.querySelector('.login-loading');
+        const errorMessage = document.getElementById('error-message');
+        
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            
+            if (!username || !password) {
+                showError('Please enter both username and password');
+                return;
+            }
+            
+            // Show loading state
+            loginButton.disabled = true;
+            loginText.style.display = 'none';
+            loginLoading.classList.add('active');
+            errorMessage.classList.remove('show');
+            
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                // Robust JSON check
+                const contentType = response.headers.get("content-type");
+                if (!contentType || !contentType.includes("application/json")) {
+                    const errorText = await response.text();
+                    console.error('Server returned non-JSON response:', errorText);
+                    throw new Error("Server error: Internal process failure (500)");
+                }
+                
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    // Store JWT token for authentication
+                    if (data.token) {
+                        localStorage.setItem('auth_token', data.token);
+                    }
+                    showToast('Login successful! Redirecting...', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 1000);
+                } else {
+                    showError(data.message || 'Login failed. Please check your credentials.');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showError(error.message || 'Network error. Please try again.');
+            } finally {
+                // Reset loading state
+                loginButton.disabled = false;
+                loginText.style.display = 'flex';
+                loginLoading.classList.remove('active');
+            }
+        });
+        
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.add('show');
+        }
+        
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.className = `toast show ${type}`;
+            toast.textContent = message;
+            setTimeout(() => {
+                toast.className = 'toast';
+            }, 3000);
+        }
+        
+        // Add input feedback
+        document.getElementById('username').addEventListener('input', function() {
+            errorMessage.classList.remove('show');
+        });
+        
+        document.getElementById('password').addEventListener('input', function() {
+            errorMessage.classList.remove('show');
+        });
+        
+        // Focus on username field
+        document.getElementById('username').focus();
+    </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+flask
+ortools
+pandas
+openpyxl
+scikit-learn
+PyJWT
+python-dotenv

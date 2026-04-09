@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shift Manager AI Dashboard</title>
+    <!-- Modern Typography: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar glass">
+            <div class="logo">
+                <i data-lucide="brain-circuit"></i>
+                <h2>ShiftAI</h2>
+            </div>
+            <nav>
+                <a href="#" class="nav-item active"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+                <a href="#" class="nav-item"><i data-lucide="calendar-clock"></i> Schedule</a>
+                <a href="#" class="nav-item"><i data-lucide="users"></i> Employees</a>
+                <a href="#" class="nav-item"><i data-lucide="settings"></i> Settings</a>
+                <a href="#" class="nav-item" id="btn-logout" style="margin-top: auto;"><i data-lucide="log-out"></i> Logout</a>
+            </nav>
+            <div class="profile-card glass">
+                <div class="avatar">PM</div>
+                <div class="info">
+                    <p class="name">manager</p>
+                    <p class="role" style="text-transform: capitalize;">manager</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="content">
+            <header class="header glass">
+                <div class="greeting">
+                    <h1>Welcome back! 👋</h1>
+                    <p>Let's optimize your team's schedule.</p>
+                </div>
+                <div class="actions" id="admin-actions" style="display: none;">
+                    <button id="btn-schedule" class="btn secondary-btn"><i data-lucide="magic-wand"></i> Generate Schedule</button>
+                    <button id="btn-smart-reschedule" class="btn secondary-btn" style="display:none; border-color:var(--secondary); color:#fff"><i data-lucide="refresh-cw"></i> Smart Reschedule</button>
+                </div>
+            </header>
+
+            <div class="dashboard-grid">
+                
+                <!-- AI Predictions Section -->
+                <section class="card glass prediction-section">
+                    <div class="card-header">
+                        <h3><i data-lucide="bar-chart-2"></i> Predicted Demand</h3>
+                        <span class="badge ai-badge">Powered by Scikit-Learn</span>
+                    </div>
+                    <div class="card-body" id="prediction-results">
+                        <div class="empty-state">
+                            <i data-lucide="bar-chart-horizontal"></i>
+                            <p>Click "Predict Needs" to forecast staffing requirements using AI.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Employee Leave Actions Section -->
+                <section class="card glass config-section">
+                    <div class="card-header">
+                        <h3><i data-lucide="umbrella"></i> Submit Leave</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label>Select Employee</label>
+                            <select id="leave-employee-id">
+                                <option disabled selected>Loading employees...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Day Requested (1 to 14)</label>
+                            <input type="number" id="leave-day" value="1" min="1" max="14">
+                        </div>
+                        <button id="btn-submit-leave" class="btn secondary-btn" style="width:100%; justify-content:center"><i data-lucide="calendar-off"></i> Mark Unvailable</button>
+                    </div>
+                </section>
+                
+
+                
+                <!-- Generated Schedule Section -->
+                <section class="card glass schedule-section full-width">
+                    <div class="card-header">
+                        <h3><i data-lucide="calendar-check-2"></i> Optimal Schedule</h3>
+                        <span class="badge cp-badge">OR-Tools Optimizer</span>
+                    </div>
+                    <div class="card-body" id="schedule-results">
+                        <div class="empty-state">
+                            <i data-lucide="calendar"></i>
+                            <p>Generate a schedule to see it here.</p>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // Inject variables from backend
+        window.USER_ROLE = "manager";
+        window.USER_NAME = "manager";
+        
+        // Initialize Lucide icons
+        lucide.createIcons();
+    </script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Shift Manager AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.js"></script>
+    <style>
+        .register-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            width: 100vw;
+            background: linear-gradient(135deg, var(--bg-base) 0%, rgba(139, 92, 246, 0.1) 50%, var(--bg-base) 100%);
+        }
+        .register-card {
+            width: 480px;
+            padding: 3rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            margin: 2rem;
+        }
+        .register-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--primary));
+        }
+        .register-card .logo {
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+        .register-card .logo i {
+            width: 42px;
+            height: 42px;
+            color: var(--primary);
+        }
+        .register-card .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+            text-align: left;
+        }
+        .form-group.full {
+            grid-column: span 2;
+        }
+        .register-card .form-group label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: block;
+            font-size: 0.85rem;
+        }
+        .register-card input, .register-card select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-size: 0.95rem;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.02);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .register-card input:focus, .register-card select:focus {
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.05);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        }
+        .register-btn {
+            width: 100%;
+            justify-content: center;
+            margin-top: 2rem;
+            padding: 1rem;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 12px;
+        }
+        .hint {
+            margin-top: 2rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .hint a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .hint a:hover {
+            text-decoration: underline;
+        }
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            display: none;
+            font-size: 0.85rem;
+        }
+        .error-message.show { display: block; }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="glass register-card">
+            <div class="logo">
+                <i data-lucide="brain-circuit"></i>
+                <h2>ShiftAI Join</h2>
+            </div>
+            
+            <p style="margin-bottom: 2rem; color: var(--text-muted);">Create your professional staffing profile</p>
+            
+            <div class="error-message" id="error-message"></div>
+            
+            <form id="register-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="username" placeholder="johndoe" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Preferred Role</label>
+                        <select id="role">
+                            <option value="employee">Employee</option>
+                            <option value="supervisor">Supervisor</option>
+                            <option value="hr">HR Manager</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="form-group full">
+                        <label>Email Address</label>
+                        <input type="email" id="email" placeholder="john@company.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone (Optional)</label>
+                        <input type="tel" id="phone" placeholder="+1234567890">
+                    </div>
+                    <div class="form-group">
+                        <label>Set Password</label>
+                        <input type="password" id="password" placeholder="••••••••" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary register-btn" id="reg-button">
+                    <span class="btn-text">
+                        <i data-lucide="user-plus"></i> Create Profile
+                    </span>
+                    <span class="btn-loading" style="display: none;">
+                        <i data-lucide="loader-2" class="animate-spin"></i> Initializing...
+                    </span>
+                </button>
+            </form>
+            
+            <p class="hint">Already have an account? <a href="/login">Sign in here</a></p>
+        </div>
+    </div>
+    
+    <div id="toast" class="toast"></div>
+
+    <script>
+        lucide.createIcons();
+        
+        const regForm = document.getElementById('register-form');
+        const regButton = document.getElementById('reg-button');
+        const btnText = regButton.querySelector('.btn-text');
+        const btnLoading = regButton.querySelector('.btn-loading');
+        const errMsg = document.getElementById('error-message');
+
+        regForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // UI Feedback
+            regButton.disabled = true;
+            btnText.style.display = 'none';
+            btnLoading.style.display = 'flex';
+            errMsg.classList.remove('show');
+
+            const payload = {
+                username: document.getElementById('username').value.trim(),
+                password: document.getElementById('password').value,
+                email: document.getElementById('email').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                role: document.getElementById('role').value
+            };
+            
+            try {
+                const res = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                
+                // Robust JSON check
+                const contentType = res.headers.get("content-type");
+                if (!contentType || !contentType.includes("application/json")) {
+                    throw new Error("Server error: Internal process failure (500)");
+                }
+
+                const data = await res.json();
+                
+                if (data.status === 'success') {
+                    showToast(`Success! Account active. ID: ${data.data.emp_id}`, 'success');
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 1500);
+                } else {
+                    showError(data.message || "Registration failed");
+                }
+            } catch(err) {
+                showError(err.message || "Network error. Please try again.");
+            } finally {
+                regButton.disabled = false;
+                btnText.style.display = 'flex';
+                btnLoading.style.display = 'none';
+            }
+        });
+        
+        function showError(msg) {
+            errMsg.textContent = msg;
+            errMsg.classList.add('show');
+        }
+
+        function showToast(message, type='success') {
+            const toast = document.getElementById('toast');
+            toast.className = `toast show ${type}`;
+            toast.textContent = message;
+            setTimeout(() => { toast.className = 'toast'; }, 3000);
+        }
+    </script>
+</body>
+</html>
